@@ -6,7 +6,7 @@ import HeroSlider from "@/homepage/Hero";
 import Clients from "@/homepage/Clients";
 import Projects from "@/homepage/Projects";
 import Services from "@/homepage/Services";
-import OurProducts from "@/homepage/Products";
+// import OurProducts from "@/homepage/Products";  // Hidden — client request
 import WhoWeAre from "@/homepage/WhoWeAre";
 import React from "react";
 import Blog from "./blog/Blog";
@@ -17,6 +17,7 @@ export default function page() {
       <HeroSlider />
       <About />
       <WhoWeAre />
+      {/* OurProducts section hidden — uncomment to restore */}
       {/* <OurProducts /> */}
       <Services />
       <Projects />
