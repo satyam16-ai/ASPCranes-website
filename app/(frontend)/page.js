@@ -17,7 +17,7 @@ export default function page() {
       <HeroSlider />
       <About />
       <WhoWeAre />
-      <OurProducts />
+      {/* <OurProducts /> */}
       <Services />
       <Projects />
       <Advantages />
