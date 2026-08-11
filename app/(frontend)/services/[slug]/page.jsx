@@ -1,12 +1,110 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, ArrowLeft, Phone, Mail, ArrowRight, Loader2, HardHat } from "lucide-react";
+import { CheckCircle2, ArrowLeft, Phone, Mail, ArrowRight, Loader2, HardHat, X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import Contact from "@/homepage/Contact";
 import { apiFetch } from "@/lib/api";
+
+// ─── Lightbox Component ───────────────────────────────────────────────────────
+function Lightbox({ images, startIndex, onClose }) {
+  const [current, setCurrent] = useState(startIndex);
+
+  const prev = useCallback(() => setCurrent((c) => (c - 1 + images.length) % images.length), [images.length]);
+  const next = useCallback(() => setCurrent((c) => (c + 1) % images.length), [images.length]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+    };
+    window.addEventListener("keydown", handler);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handler);
+      document.body.style.overflow = "";
+    };
+  }, [onClose, prev, next]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      {/* Close button */}
+      <button
+        className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors z-10"
+        onClick={onClose}
+        aria-label="Close"
+      >
+        <X className="w-6 h-6" />
+      </button>
+
+      {/* Counter */}
+      <span className="absolute top-4 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
+        {current + 1} / {images.length}
+      </span>
+
+      {/* Prev */}
+      {images.length > 1 && (
+        <button
+          className="absolute left-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors z-10"
+          onClick={(e) => { e.stopPropagation(); prev(); }}
+          aria-label="Previous"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Image */}
+      <div
+        className="relative max-w-5xl max-h-[85vh] w-full mx-16 rounded-xl overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <Image
+          src={images[current]}
+          alt={`Image ${current + 1}`}
+          width={1200}
+          height={800}
+          className="object-contain max-h-[85vh] w-full"
+          priority
+        />
+      </div>
+
+      {/* Next */}
+      {images.length > 1 && (
+        <button
+          className="absolute right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors z-10"
+          onClick={(e) => { e.stopPropagation(); next(); }}
+          aria-label="Next"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Thumbnails */}
+      {images.length > 1 && (
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 px-4">
+          {images.map((img, i) => (
+            <button
+              key={i}
+              onClick={(e) => { e.stopPropagation(); setCurrent(i); }}
+              className={`relative w-12 h-8 rounded overflow-hidden border-2 transition-all ${i === current ? "border-red-500 opacity-100" : "border-white/20 opacity-50 hover:opacity-80"}`}
+            >
+              <Image src={img} alt={`Thumb ${i + 1}`} fill className="object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 export default function ServiceDetailPage() {
   const { slug } = useParams();
@@ -15,6 +113,7 @@ export default function ServiceDetailPage() {
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [lightbox, setLightbox] = useState({ open: false, index: 0 });
 
   useEffect(() => {
     if (!slug) return;
@@ -48,9 +147,23 @@ export default function ServiceDetailPage() {
 
   const coverImage = service.images?.[0] || service.image || null;
   const galleryImages = service.images?.slice(1) || [];
+  // All images for lightbox (cover + gallery)
+  const allImages = [
+    ...(coverImage ? [coverImage] : []),
+    ...galleryImages,
+  ];
 
   return (
     <div className="font-sans">
+      {/* Lightbox */}
+      {lightbox.open && (
+        <Lightbox
+          images={allImages}
+          startIndex={lightbox.index}
+          onClose={() => setLightbox({ open: false, index: 0 })}
+        />
+      )}
+
       {/* Breadcrumb */}
       <div className="bg-gray-900 text-white py-3 px-6">
         <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs text-gray-400">
@@ -64,9 +177,17 @@ export default function ServiceDetailPage() {
 
       {/* Hero Image */}
       {coverImage ? (
-        <div className="relative w-full h-72 md:h-96 overflow-hidden">
-          <Image src={coverImage} alt={service.title} fill className="object-cover" priority />
+        <div
+          className="relative w-full h-72 md:h-96 overflow-hidden cursor-zoom-in group"
+          onClick={() => setLightbox({ open: true, index: 0 })}
+          title="Click to zoom"
+        >
+          <Image src={coverImage} alt={service.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" priority />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+          {/* Zoom hint */}
+          <div className="absolute top-4 right-4 bg-black/40 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <ZoomIn className="w-5 h-5" />
+          </div>
           <div className="absolute bottom-0 left-0 right-0 px-6 py-8 max-w-7xl mx-auto">
             <span className="text-xs font-bold text-red-400 uppercase tracking-widest">Our Services</span>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white mt-1 leading-tight">{service.title}</h1>
@@ -118,11 +239,26 @@ export default function ServiceDetailPage() {
                 </h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {galleryImages.map((img, i) => (
-                    <div key={i} className="relative aspect-video rounded-xl overflow-hidden bg-gray-100">
-                      <Image src={img} alt={`${service.title} ${i + 2}`} fill className="object-cover hover:scale-105 transition-transform duration-300" />
-                    </div>
+                    <button
+                      key={i}
+                      className="relative aspect-video rounded-xl overflow-hidden bg-gray-100 group cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                      onClick={() => setLightbox({ open: true, index: i + 1 })}
+                      aria-label={`View ${service.title} image ${i + 2}`}
+                    >
+                      <Image
+                        src={img}
+                        alt={`${service.title} ${i + 2}`}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                      {/* Zoom overlay */}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center">
+                        <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-lg" />
+                      </div>
+                    </button>
                   ))}
                 </div>
+                <p className="text-xs text-gray-400 mt-2">Click any image to zoom</p>
               </div>
             )}
 
