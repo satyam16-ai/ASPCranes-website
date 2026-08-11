@@ -191,17 +191,26 @@ export default function ServiceDetailPage() {
       {/* Hero Image */}
       {coverImage ? (
         <div
-          className="relative w-full h-72 md:h-96 overflow-hidden cursor-zoom-in group"
+          className="relative w-full h-[55vh] min-h-[360px] md:h-[70vh] overflow-hidden cursor-zoom-in group"
           onClick={() => setLightbox({ open: true, index: 0 })}
           title="Click to zoom"
         >
-          <Image src={coverImage} alt={service.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" priority />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverImage}
+            alt={service.title}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent pointer-events-none" />
           {/* Zoom hint */}
-          <div className="absolute top-4 right-4 bg-black/40 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute top-4 right-4 bg-black/50 text-white rounded-full p-2.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
             <ZoomIn className="w-5 h-5" />
           </div>
-          <div className="absolute bottom-0 left-0 right-0 px-6 py-8 max-w-7xl mx-auto">
+          {/* Click to zoom label */}
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-black/40 text-white text-xs font-semibold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex items-center gap-1.5">
+            <ZoomIn className="w-3.5 h-3.5" /> Click to zoom
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 px-6 py-10 max-w-7xl mx-auto pointer-events-none">
             <span className="text-xs font-bold text-red-400 uppercase tracking-widest">Our Services</span>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white mt-1 leading-tight">{service.title}</h1>
             {service.subtitle && <p className="text-red-300 font-semibold mt-2">{service.subtitle}</p>}
