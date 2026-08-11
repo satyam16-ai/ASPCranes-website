@@ -10,12 +10,17 @@ import { apiFetch } from "@/lib/api";
 
 // ─── Lightbox Component ───────────────────────────────────────────────────────
 function Lightbox({ images, startIndex, onClose }) {
-  const [current, setCurrent] = useState(startIndex);
+  const [current, setCurrent] = useState(startIndex ?? 0);
 
-  const prev = useCallback(() => setCurrent((c) => (c - 1 + images.length) % images.length), [images.length]);
-  const next = useCallback(() => setCurrent((c) => (c + 1) % images.length), [images.length]);
+  const prev = useCallback(
+    () => setCurrent((c) => (c - 1 + images.length) % images.length),
+    [images.length]
+  );
+  const next = useCallback(
+    () => setCurrent((c) => (c + 1) % images.length),
+    [images.length]
+  );
 
-  // Keyboard navigation
   useEffect(() => {
     const handler = (e) => {
       if (e.key === "Escape") onClose();
@@ -30,72 +35,78 @@ function Lightbox({ images, startIndex, onClose }) {
     };
   }, [onClose, prev, next]);
 
+  if (!images || images.length === 0) return null;
+
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95"
       onClick={onClose}
     >
-      {/* Close button */}
+      {/* Close */}
       <button
-        className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors z-10"
-        onClick={onClose}
+        className="absolute top-4 right-4 text-white bg-white/20 hover:bg-white/30 rounded-full p-2.5 transition-colors z-20"
+        onClick={(e) => { e.stopPropagation(); onClose(); }}
         aria-label="Close"
       >
         <X className="w-6 h-6" />
       </button>
 
       {/* Counter */}
-      <span className="absolute top-4 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
-        {current + 1} / {images.length}
-      </span>
+      {images.length > 1 && (
+        <span className="absolute top-4 left-1/2 -translate-x-1/2 text-white/80 text-sm font-semibold bg-black/40 px-3 py-1 rounded-full z-20">
+          {current + 1} / {images.length}
+        </span>
+      )}
 
-      {/* Prev */}
+      {/* Prev arrow */}
       {images.length > 1 && (
         <button
-          className="absolute left-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors z-10"
+          className="absolute left-3 md:left-6 text-white bg-white/20 hover:bg-white/30 rounded-full p-3 transition-colors z-20"
           onClick={(e) => { e.stopPropagation(); prev(); }}
           aria-label="Previous"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <ChevronLeft className="w-7 h-7" />
         </button>
       )}
 
-      {/* Image */}
+      {/* Main image — using plain <img> for guaranteed render */}
       <div
-        className="relative max-w-5xl max-h-[85vh] w-full mx-16 rounded-xl overflow-hidden shadow-2xl"
+        className="flex items-center justify-center w-full h-full px-16 py-16"
         onClick={(e) => e.stopPropagation()}
       >
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={images[current]}
           alt={`Image ${current + 1}`}
-          width={1200}
-          height={800}
-          className="object-contain max-h-[85vh] w-full"
-          priority
+          className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl select-none"
+          draggable={false}
         />
       </div>
 
-      {/* Next */}
+      {/* Next arrow */}
       {images.length > 1 && (
         <button
-          className="absolute right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors z-10"
+          className="absolute right-3 md:right-6 text-white bg-white/20 hover:bg-white/30 rounded-full p-3 transition-colors z-20"
           onClick={(e) => { e.stopPropagation(); next(); }}
           aria-label="Next"
         >
-          <ChevronRight className="w-6 h-6" />
+          <ChevronRight className="w-7 h-7" />
         </button>
       )}
 
       {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 px-4">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 flex-wrap justify-center px-4 z-20">
           {images.map((img, i) => (
             <button
               key={i}
               onClick={(e) => { e.stopPropagation(); setCurrent(i); }}
-              className={`relative w-12 h-8 rounded overflow-hidden border-2 transition-all ${i === current ? "border-red-500 opacity-100" : "border-white/20 opacity-50 hover:opacity-80"}`}
+              className={`relative w-14 h-9 rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 ${
+                i === current ? "border-red-500 opacity-100 scale-105" : "border-white/20 opacity-50 hover:opacity-80"
+              }`}
             >
-              <Image src={img} alt={`Thumb ${i + 1}`} fill className="object-cover" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt={`Thumb ${i + 1}`} className="w-full h-full object-cover" />
             </button>
           ))}
         </div>
@@ -147,11 +158,13 @@ export default function ServiceDetailPage() {
 
   const coverImage = service.images?.[0] || service.image || null;
   const galleryImages = service.images?.slice(1) || [];
-  // All images for lightbox (cover + gallery)
+  // Build all images array for lightbox: [cover, ...gallery]
   const allImages = [
     ...(coverImage ? [coverImage] : []),
     ...galleryImages,
   ];
+  // Cover image is index 0, gallery images start at index (coverImage ? 1 : 0)
+  const galleryStartIndex = coverImage ? 1 : 0;
 
   return (
     <div className="font-sans">
@@ -242,8 +255,8 @@ export default function ServiceDetailPage() {
                     <button
                       key={i}
                       className="relative aspect-video rounded-xl overflow-hidden bg-gray-100 group cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-                      onClick={() => setLightbox({ open: true, index: i + 1 })}
-                      aria-label={`View ${service.title} image ${i + 2}`}
+                      onClick={() => setLightbox({ open: true, index: galleryStartIndex + i })}
+                      aria-label={`View ${service.title} image ${galleryStartIndex + i + 1}`}
                     >
                       <Image
                         src={img}
