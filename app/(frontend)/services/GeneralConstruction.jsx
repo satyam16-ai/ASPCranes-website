@@ -15,7 +15,10 @@ const getIcon = (title = "") => {
 };
 
 function ServiceCard({ service }) {
-  const coverImage = service.images?.[0] || service.image || null;
+  // Use uploaded image, else fallback for wind turbine service
+  const isWindTurbine = service.slug?.includes('wind') || service.title?.toLowerCase().includes('wind');
+  const windFallback = 'https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=800&auto=format&fit=crop';
+  const coverImage = service.images?.[0] || service.image || (isWindTurbine ? windFallback : null);
 
   return (
     <Link
