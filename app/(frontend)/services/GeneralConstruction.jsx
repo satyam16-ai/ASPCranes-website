@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { HardHat, Ruler, Construction, Loader2, Star, ArrowRight, Wind, Cog, Anchor, Wrench } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 
@@ -17,12 +16,32 @@ const getIcon = (title = "") => {
   return <HardHat className={cls} />;
 };
 
-function ServiceCard({ service, index }) {
+// Renders image with fallback — avoids next/image 404 for backend images
+function ServiceImage({ src, alt, className }) {
+  const [errored, setErrored] = useState(false);
+  if (!src || errored) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-50 to-gray-100">
+        <HardHat className="w-16 h-16 text-red-200" />
+      </div>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      onError={() => setErrored(true)}
+      loading="lazy"
+    />
+  );
+}
+
+function ServiceCard({ service }) {
   const isWindTurbine = service.slug?.includes("wind") || service.title?.toLowerCase().includes("wind");
-  const windFallback =
-    "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=800&auto=format&fit=crop";
-  const coverImage =
-    service.images?.[0] || service.image || (isWindTurbine ? windFallback : null);
+  const windFallback = "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=800&auto=format&fit=crop";
+  const coverImage = service.images?.[0] || service.image || (isWindTurbine ? windFallback : null);
 
   return (
     <Link
@@ -31,19 +50,11 @@ function ServiceCard({ service, index }) {
     >
       {/* Cover image */}
       <div className="relative w-full h-52 overflow-hidden flex-shrink-0 bg-gray-100">
-        {coverImage ? (
-          <Image
-            src={coverImage}
-            alt={service.title}
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-50 to-gray-100">
-            <HardHat className="w-16 h-16 text-red-200" />
-          </div>
-        )}
+        <ServiceImage
+          src={coverImage}
+          alt={service.title}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        />
 
         {/* Dark gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />

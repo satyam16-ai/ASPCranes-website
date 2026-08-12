@@ -318,8 +318,9 @@ export default function ServiceDetailPage() {
                   {related.map((s) => (
                     <Link key={s._id} href={`/services/${s.slug}`} className="flex items-center gap-3 group">
                       {(s.images?.[0] || s.image) && (
-                        <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                          <Image src={s.images?.[0] || s.image} alt={s.title} fill className="object-cover" />
+                        <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={s.images?.[0] || s.image} alt={s.title} className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
