@@ -13,6 +13,38 @@ import hero6 from "@/public/homepage/hero16.jpg";
 
 const localImages = [hero1, hero2, hero3, hero4, hero5, hero6];
 
+// ── Mapping helpers ──────────────────────────────────────────────────────────
+
+// Horizontal position → justify class
+const X_MAP = {
+  left:   "justify-start",
+  center: "justify-center",
+  right:  "justify-end",
+};
+
+// Vertical position → items class
+const Y_MAP = {
+  top:    "items-start pt-24",
+  middle: "items-center",
+  bottom: "items-end pb-20",
+};
+
+// Text alignment
+const ALIGN_MAP = {
+  left:   "text-left",
+  center: "text-center",
+  right:  "text-right",
+};
+
+// Title font size
+const TITLE_SIZE_MAP = {
+  sm:  "text-2xl sm:text-3xl lg:text-4xl",
+  md:  "text-3xl sm:text-4xl lg:text-5xl",
+  lg:  "text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem]",
+  xl:  "text-4xl sm:text-5xl lg:text-6xl xl:text-7xl",
+  xxl: "text-5xl sm:text-6xl lg:text-7xl xl:text-8xl",
+};
+
 export default function Hero() {
   const [slides, setSlides]     = useState([]);
   const [index, setIndex]       = useState(0);
@@ -24,14 +56,16 @@ export default function Hero() {
       try {
         const json = await apiFetch("/homepage");
         if (json.success && json.data?.hero?.slides) {
-          const dynamicSlides = json.data.hero.slides.map((slide, idx) => {
-            const img = slide.image;
-            const imageSrc =
-              img && (img.startsWith("http://") || img.startsWith("https://") || img.startsWith("/"))
-                ? img
-                : localImages[idx % localImages.length];
-            return { ...slide, imageSrc };
-          });
+          const dynamicSlides = json.data.hero.slides
+            .filter(s => s.isActive !== false)
+            .map((slide, idx) => {
+              const img = slide.image;
+              const imageSrc =
+                img && (img.startsWith("http://") || img.startsWith("https://") || img.startsWith("/"))
+                  ? img
+                  : localImages[idx % localImages.length];
+              return { ...slide, imageSrc };
+            });
           setSlides(dynamicSlides);
         }
       } catch (err) {
@@ -75,72 +109,100 @@ export default function Hero() {
         className="flex h-full transition-transform duration-700 ease-in-out"
         style={{ transform: `translateX(-${index * 100}%)` }}
       >
-        {slides.map((slide, i) => (
-          <div
-            key={slide._id || i}
-            className="relative min-w-full h-full text-white"
-          >
-            {/* Background image */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={typeof slide.imageSrc === "object" ? slide.imageSrc.src : slide.imageSrc}
-              alt={slide.title}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
+        {slides.map((slide, i) => {
+          // Read per-slide layout settings with sensible defaults
+          const contentX      = slide.contentX      || "left";
+          const contentY      = slide.contentY      || "middle";
+          const textAlign     = slide.textAlign     || "left";
+          const titleSize     = slide.titleSize     || "lg";
+          const overlayPct    = slide.overlayOpacity ?? 65;
 
-            {/* Cinematic overlay — left-heavy, right stays bright */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
-            {/* Bottom vignette for depth */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+          const xClass        = X_MAP[contentX]    || X_MAP.left;
+          const yClass        = Y_MAP[contentY]    || Y_MAP.middle;
+          const alignClass    = ALIGN_MAP[textAlign] || ALIGN_MAP.left;
+          const titleClass    = TITLE_SIZE_MAP[titleSize] || TITLE_SIZE_MAP.lg;
 
-            {/* ── CONTENT ────────────────────────────────────────── */}
-            <div className="relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-10 flex items-center">
-              <div className="max-w-xl">
+          // Build overlay gradient based on position so dark side is where text is
+          const overlayFrom   = `rgba(0,0,0,${(overlayPct / 100).toFixed(2)})`;
+          const overlayStyle  =
+            contentX === "right"
+              ? `linear-gradient(to left, ${overlayFrom} 0%, rgba(0,0,0,0.25) 55%, transparent 100%)`
+              : contentX === "center"
+              ? `linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, ${overlayFrom} 40%, rgba(0,0,0,0.3) 100%)`
+              : `linear-gradient(to right, ${overlayFrom} 0%, rgba(0,0,0,0.25) 55%, transparent 100%)`;
 
-                {/* Subtitle badge */}
-                <span className="inline-flex items-center gap-2 bg-red-600/25 border border-red-500/40 text-red-300 text-[11px] font-bold uppercase tracking-[0.2em] px-4 py-1.5 rounded-full mb-5 backdrop-blur-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
-                  {slide.subtitle}
-                </span>
+          return (
+            <div
+              key={slide._id || i}
+              className="relative min-w-full h-full text-white"
+            >
+              {/* Background image */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={typeof slide.imageSrc === "object" ? slide.imageSrc.src : slide.imageSrc}
+                alt={slide.title}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
 
-                {/* Headline */}
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-extrabold mb-5 leading-[1.08] tracking-tight">
-                  {slide.title}
-                </h1>
+              {/* Dynamic directional overlay */}
+              <div className="absolute inset-0" style={{ background: overlayStyle }} />
+              {/* Bottom vignette */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
-                {/* Body text */}
-                {slide.description && (
-                  <p className="text-gray-200/90 text-sm sm:text-base lg:text-lg mb-8 max-w-md leading-relaxed font-light line-clamp-3">
-                    {slide.description
-                      .replace(/Aapka project,?\s*hamari zimmedari\.?/gi, "")
-                      .replace(/\s{2,}/g, " ")
-                      .trim()}
-                  </p>
-                )}
+              {/* ── CONTENT ─────────────────────────────────────── */}
+              <div className={`relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-10 flex ${xClass} ${yClass}`}>
+                <div className={`max-w-2xl ${alignClass}`}>
 
-                {/* CTAs */}
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href={slide.btn1Link || "/our-cranes"}
-                    className="inline-flex items-center gap-2.5 bg-white text-gray-900 hover:bg-red-600 hover:text-white font-bold text-sm px-6 py-3 rounded-full transition-all duration-200 shadow-lg shadow-black/25"
-                  >
-                    {slide.btn1Text || "Explore Fleet"}
-                    <span className="w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-[11px] font-bold transition-colors duration-200">
-                      ›
+                  {/* Subtitle badge */}
+                  {slide.subtitle && (
+                    <span className={`inline-flex items-center gap-2 bg-red-600/25 border border-red-500/40 text-red-300 text-[11px] font-bold uppercase tracking-[0.2em] px-4 py-1.5 rounded-full mb-5 backdrop-blur-sm ${textAlign === "center" ? "mx-auto" : textAlign === "right" ? "ml-auto" : ""}`}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+                      {slide.subtitle}
                     </span>
-                  </Link>
+                  )}
 
-                  <Link
-                    href={slide.btn2Link || "/contact"}
-                    className="inline-flex items-center gap-2.5 bg-transparent border border-white/60 text-white hover:bg-white hover:text-gray-900 font-bold text-sm px-6 py-3 rounded-full transition-all duration-200 backdrop-blur-sm"
-                  >
-                    {(slide.btn2Text || "Get a Quote").replace(/^get\s+a\s+contact$/i, "Get a Quote")}
-                  </Link>
+                  {/* Headline */}
+                  <h1 className={`${titleClass} font-extrabold mb-5 leading-[1.08] tracking-tight`}>
+                    {slide.title}
+                  </h1>
+
+                  {/* Body text */}
+                  {slide.description && (
+                    <p className="text-gray-200/90 text-sm sm:text-base lg:text-lg mb-8 max-w-md leading-relaxed font-light line-clamp-3"
+                      style={{ marginLeft: textAlign === "center" ? "auto" : undefined, marginRight: textAlign === "center" || textAlign === "right" ? "auto" : undefined }}>
+                      {slide.description
+                        .replace(/Aapka project,?\s*hamari zimmedari\.?/gi, "")
+                        .replace(/\s{2,}/g, " ")
+                        .trim()}
+                    </p>
+                  )}
+
+                  {/* CTAs */}
+                  <div className={`flex flex-wrap gap-3 ${textAlign === "center" ? "justify-center" : textAlign === "right" ? "justify-end" : "justify-start"}`}>
+                    {(slide.btn1Text || slide.btn1Link) && (
+                      <Link
+                        href={slide.btn1Link || "/our-cranes"}
+                        className="inline-flex items-center gap-2.5 bg-white text-gray-900 hover:bg-red-600 hover:text-white font-bold text-sm px-6 py-3 rounded-full transition-all duration-200 shadow-lg shadow-black/25"
+                      >
+                        {slide.btn1Text || "Explore Fleet"}
+                        <span className="w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-[11px] font-bold transition-colors duration-200">›</span>
+                      </Link>
+                    )}
+
+                    {(slide.btn2Text || slide.btn2Link) && (
+                      <Link
+                        href={slide.btn2Link || "/contact"}
+                        className="inline-flex items-center gap-2.5 bg-transparent border border-white/60 text-white hover:bg-white hover:text-gray-900 font-bold text-sm px-6 py-3 rounded-full transition-all duration-200 backdrop-blur-sm"
+                      >
+                        {(slide.btn2Text || "Get a Quote").replace(/^get\s+a\s+contact$/i, "Get a Quote")}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* ── PROGRESS BAR ─────────────────────────────────────────── */}
@@ -148,9 +210,7 @@ export default function Hero() {
         <div
           key={index}
           className="h-full bg-red-500 origin-left"
-          style={{
-            animation: isPaused ? "none" : "progress 5s linear forwards",
-          }}
+          style={{ animation: isPaused ? "none" : "hero-progress 5s linear forwards" }}
         />
       </div>
 
@@ -162,9 +222,7 @@ export default function Hero() {
             onClick={() => setIndex(i)}
             aria-label={`Go to slide ${i + 1}`}
             className={`rounded-full transition-all duration-300 ${
-              index === i
-                ? "w-7 h-2 bg-red-500"
-                : "w-2 h-2 bg-white/35 hover:bg-white/65"
+              index === i ? "w-7 h-2 bg-red-500" : "w-2 h-2 bg-white/35 hover:bg-white/65"
             }`}
           />
         ))}
@@ -188,9 +246,8 @@ export default function Hero() {
         </button>
       </div>
 
-      {/* Progress bar keyframe */}
       <style jsx>{`
-        @keyframes progress {
+        @keyframes hero-progress {
           from { width: 0%; }
           to   { width: 100%; }
         }

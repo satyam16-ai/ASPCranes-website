@@ -66,7 +66,7 @@ export default function HomepagePage() {
     });
   };
 
-  const addSlide = () => setData(prev => ({ ...prev, hero: { ...prev.hero, slides: [...(prev.hero?.slides || []), { title: '', subtitle: 'WE PROVIDE CRANE RENTAL SERVICES', description: '', btn1Text: 'About Company', btn1Link: '/about', btn2Text: 'Get a Quote', btn2Link: '/contact', image: '', isActive: true, order: 0 }] } }));
+  const addSlide = () => setData(prev => ({ ...prev, hero: { ...prev.hero, slides: [...(prev.hero?.slides || []), { title: '', subtitle: 'WE PROVIDE CRANE RENTAL SERVICES', description: '', btn1Text: 'About Company', btn1Link: '/about', btn2Text: 'Get a Quote', btn2Link: '/contact', image: '', isActive: true, order: 0, contentX: 'left', contentY: 'middle', textAlign: 'left', titleSize: 'lg', overlayOpacity: 65 }] } }));
   const removeSlide = (i) => setData(prev => ({ ...prev, hero: { ...prev.hero, slides: prev.hero.slides.filter((_, idx) => idx !== i) } }));
   const setSlide = (i, key, val) => setData(prev => { const slides = [...(prev.hero?.slides || [])]; slides[i] = { ...slides[i], [key]: val }; return { ...prev, hero: { ...prev.hero, slides } }; });
 
@@ -128,6 +128,66 @@ export default function HomepagePage() {
               <div><label className="admin-label">Button 2 Text</label><input className="admin-input" value={slide.btn2Text} onChange={e => setSlide(i, 'btn2Text', e.target.value)} /></div>
               <div><label className="admin-label">Button 2 Link</label><input className="admin-input" value={slide.btn2Link} onChange={e => setSlide(i, 'btn2Link', e.target.value)} /></div>
             </div>
+
+            {/* ── Layout & Typography Controls ── */}
+            <div className="rounded-lg p-3 space-y-3" style={{ background: 'rgba(30,41,59,0.6)', border: '1px solid rgba(51,65,85,0.5)' }}>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: '#f87171' }}>Layout &amp; Typography</p>
+
+              <div className="grid grid-cols-3 gap-3">
+                {/* Horizontal position */}
+                <div>
+                  <label className="admin-label">Horizontal</label>
+                  <select className="admin-input" value={slide.contentX || 'left'} onChange={e => setSlide(i, 'contentX', e.target.value)}>
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+                {/* Vertical position */}
+                <div>
+                  <label className="admin-label">Vertical</label>
+                  <select className="admin-input" value={slide.contentY || 'middle'} onChange={e => setSlide(i, 'contentY', e.target.value)}>
+                    <option value="top">Top</option>
+                    <option value="middle">Middle</option>
+                    <option value="bottom">Bottom</option>
+                  </select>
+                </div>
+                {/* Text alignment */}
+                <div>
+                  <label className="admin-label">Text Align</label>
+                  <select className="admin-input" value={slide.textAlign || 'left'} onChange={e => setSlide(i, 'textAlign', e.target.value)}>
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {/* Title font size */}
+                <div>
+                  <label className="admin-label">Title Size</label>
+                  <select className="admin-input" value={slide.titleSize || 'lg'} onChange={e => setSlide(i, 'titleSize', e.target.value)}>
+                    <option value="sm">Small</option>
+                    <option value="md">Medium</option>
+                    <option value="lg">Large (default)</option>
+                    <option value="xl">X-Large</option>
+                    <option value="xxl">XX-Large</option>
+                  </select>
+                </div>
+                {/* Overlay opacity */}
+                <div>
+                  <label className="admin-label">Overlay Opacity: {slide.overlayOpacity ?? 65}%</label>
+                  <input
+                    type="range" min="0" max="90" step="5"
+                    value={slide.overlayOpacity ?? 65}
+                    onChange={e => setSlide(i, 'overlayOpacity', Number(e.target.value))}
+                    className="w-full accent-red-500 mt-1"
+                  />
+                </div>
+              </div>
+            </div>
+
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={!!slide.isActive} onChange={e => setSlide(i, 'isActive', e.target.checked)} />
               <span className="text-sm" style={{ color: '#cbd5e1' }}>Active</span>
