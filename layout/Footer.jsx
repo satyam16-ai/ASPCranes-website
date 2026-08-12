@@ -122,10 +122,12 @@ export default function Footer() {
           <h3 className="font-semibold mb-6 text-lg tracking-wide">Our Cranes</h3>
           <ul className="space-y-3 text-sm text-gray-400">
             {[
-              { label: "Tower Cranes",         href: "/our-cranes?category=tower"         },
-              { label: "Truck-Mounted Cranes",  href: "/our-cranes?category=truck-mounted" },
-              { label: "Crawler Cranes",        href: "/our-cranes?category=crawler"       },
-              { label: "Pick & Carry Cranes",   href: "/our-cranes?category=pick-carry"    },
+              { label: "Tower Cranes",           href: "/our-cranes?category=tower"         },
+              { label: "Truck-Mounted Cranes",    href: "/our-cranes?category=truck-mounted" },
+              { label: "Crawler Cranes",          href: "/our-cranes?category=crawler"       },
+              { label: "Pick & Carry Cranes",     href: "/our-cranes?category=pick-carry"    },
+              { label: "Aerial Work Platforms",   href: "/our-cranes?category=awp"           },
+              { label: "Multi-Axle Trailers",     href: "/our-cranes?category=trailer"       },
             ].map((item) => (
               <li key={item.href}>
                 <Link
