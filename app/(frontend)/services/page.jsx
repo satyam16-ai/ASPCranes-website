@@ -5,6 +5,7 @@ import hero1 from "@/public/homepage/hero1.jpg"
 import Contact from '@/homepage/Contact';
 import GeneralConstruction from './GeneralConstruction';
 import WindTurbineSection from './WindTurbineSection';
+import AllServicesSlider from './AllServicesSlider';
 
 export default function page() {
   return (
@@ -18,6 +19,7 @@ export default function page() {
         ]}
       />
       <GeneralConstruction />
+      <AllServicesSlider />
       <WindTurbineSection />
       <WhyChooseUs />
       <Contact />
