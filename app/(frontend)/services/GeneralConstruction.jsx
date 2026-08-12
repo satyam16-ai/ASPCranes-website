@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { HardHat, Ruler, Construction, Loader2, Star, ArrowRight, Wind, Cog, Anchor, Wrench } from "lucide-react";
+import { HardHat, Construction, Loader2, Star, ArrowRight, Wind, Cog, Anchor, Wrench, Images } from "lucide-react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 
@@ -16,13 +16,13 @@ const getIcon = (title = "") => {
   return <HardHat className={cls} />;
 };
 
-// Renders image with fallback — avoids next/image 404 for backend images
-function ServiceImage({ src, alt, className }) {
-  const [errored, setErrored] = useState(false);
-  if (!src || errored) {
+// Safe img with error fallback
+function SafeImg({ src, alt, className, onError }) {
+  const [err, setErr] = useState(false);
+  if (!src || err) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-50 to-gray-100">
-        <HardHat className="w-16 h-16 text-red-200" />
+        <HardHat className="w-12 h-12 text-red-200" />
       </div>
     );
   }
@@ -32,52 +32,59 @@ function ServiceImage({ src, alt, className }) {
       src={src}
       alt={alt}
       className={className}
-      onError={() => setErrored(true)}
+      onError={() => { setErr(true); if (onError) onError(); }}
       loading="lazy"
     />
   );
 }
 
 function ServiceCard({ service }) {
-  const isWindTurbine = service.slug?.includes("wind") || service.title?.toLowerCase().includes("wind");
-  const windFallback = "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=800&auto=format&fit=crop";
-  const coverImage = service.images?.[0] || service.image || (isWindTurbine ? windFallback : null);
+  const images = service.images?.length > 0 ? service.images : service.image ? [service.image] : [];
+  const coverImage = images[0] || null;
+  const extraCount = images.length > 1 ? images.length - 1 : 0;
 
   return (
     <Link
       href={`/services/${service.slug}`}
-      className="group flex flex-col h-full bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden"
+      className="group flex flex-col h-full bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden"
     >
-      {/* Cover image */}
-      <div className="relative w-full h-52 overflow-hidden flex-shrink-0 bg-gray-100">
-        <ServiceImage
+      {/* Cover image area */}
+      <div className="relative w-full h-52 sm:h-56 overflow-hidden flex-shrink-0 bg-gray-100">
+        <SafeImg
           src={coverImage}
           alt={service.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
 
-        {/* Dark gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent pointer-events-none" />
 
         {/* Featured badge */}
         {service.isFeatured && (
-          <span className="absolute top-3 left-3 flex items-center gap-1 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg">
+          <span className="absolute top-3 left-3 flex items-center gap-1 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg z-10">
             <Star className="w-3 h-3 fill-white" /> Featured
           </span>
         )}
 
-        {/* Hover zoom hint */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <span className="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+        {/* Multiple images badge */}
+        {extraCount > 0 && (
+          <span className="absolute top-3 right-3 flex items-center gap-1 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-full z-10">
+            <Images className="w-3 h-3" /> +{extraCount}
+          </span>
+        )}
+
+        {/* Hover overlay */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+          <span className="bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
             View Details <ArrowRight className="w-3 h-3" />
           </span>
         </div>
       </div>
 
       {/* Card footer */}
-      <div className="flex items-start gap-3 p-5 flex-1">
-        <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-red-600 group-hover:border-red-600 transition-colors duration-300">
-          <span className="group-hover:[&_svg]:text-white transition-colors duration-300">
+      <div className="flex items-start gap-3 p-4 sm:p-5 flex-1">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-red-600 group-hover:border-red-600 transition-colors duration-300">
+          <span className="group-hover:[&_svg]:!text-white transition-colors duration-300">
             {getIcon(service.title)}
           </span>
         </div>
@@ -86,12 +93,12 @@ function ServiceCard({ service }) {
             {service.title}
           </h3>
           {service.subtitle && (
-            <p className="text-xs text-red-600 font-medium mt-1 line-clamp-1 opacity-80">
+            <p className="text-xs text-red-600 font-medium mt-0.5 line-clamp-1 opacity-80">
               {service.subtitle}
             </p>
           )}
-          {service.description && !service.subtitle && (
-            <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+          {!service.subtitle && service.description && (
+            <p className="text-xs text-gray-500 mt-0.5 line-clamp-2 leading-relaxed">
               {service.description}
             </p>
           )}
@@ -129,36 +136,28 @@ export default function GeneralConstruction() {
     return (
       <div className="text-center py-16 px-6">
         <HardHat className="w-12 h-12 text-red-200 mx-auto mb-3" />
-        <p className="text-red-600 font-medium text-sm">Error loading services: {error}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="mt-4 text-xs text-gray-500 underline hover:text-red-600"
-        >
+        <p className="text-red-600 font-medium text-sm">Error: {error}</p>
+        <button onClick={() => window.location.reload()} className="mt-3 text-xs text-gray-500 underline hover:text-red-600">
           Try again
         </button>
       </div>
     );
 
   return (
-    <section className="py-16 px-6 max-w-7xl mx-auto font-sans">
+    <section className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto font-sans">
       {/* Header */}
-      <div className="mb-12">
+      <div className="mb-10 sm:mb-12">
         <div className="flex items-center gap-2 mb-3">
           <span className="w-8 h-px bg-red-600 block" />
-          <span className="text-xs font-bold text-red-600 uppercase tracking-widest">
-            What We Offer
-          </span>
+          <span className="text-xs font-bold text-red-600 uppercase tracking-widest">What We Offer</span>
         </div>
-        <h2 className="text-4xl font-bold text-gray-900 mb-4">
-          The services we provide
-        </h2>
-        <p className="text-gray-500 leading-relaxed max-w-2xl text-sm md:text-base">
-          We deliver heavy industrial setups, equipment alignments, and field
-          maintenance with over 7 years of specialized expertise.
+        <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">The services we provide</h2>
+        <p className="text-gray-500 leading-relaxed max-w-2xl text-sm sm:text-base">
+          We deliver heavy industrial setups, equipment alignments, and field maintenance with over 7 years of specialized expertise.
         </p>
       </div>
 
-      {/* Service count badge */}
+      {/* Count badge */}
       {services.length > 0 && (
         <div className="mb-6">
           <span className="inline-flex items-center gap-1.5 bg-red-50 border border-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
@@ -175,9 +174,9 @@ export default function GeneralConstruction() {
           <p className="font-medium">No services available yet.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          {services.map((service, i) => (
-            <ServiceCard key={service._id} service={service} index={i} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {services.map((service) => (
+            <ServiceCard key={service._id} service={service} />
           ))}
         </div>
       )}
