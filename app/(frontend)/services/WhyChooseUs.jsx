@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import lift from "@/public/homepage/lift.png";
-import whyChooseUs from "@/public/services/whyChooseUs.png";
+import aspTruck from "@/public/asp-truck.png";
 
 const benefits = [
   {
@@ -56,9 +56,9 @@ const WhyChooseUs = () => {
           </h2>
 
           <Image
-            src={whyChooseUs}
-            alt="Why Choose Us"
-            className="w-full max-w-md mx-auto lg:mx-0 object-contain grayscale hover:grayscale-0 transition duration-300"
+            src={aspTruck}
+            alt="ASP Cranes Truck"
+            className="w-full max-w-md mx-auto lg:mx-0 object-contain hover:scale-105 transition duration-300"
             priority
           />
         </div>
