@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { X, Crop, Check, ZoomIn } from "lucide-react";
@@ -311,12 +310,11 @@ export default function Hero() {
               onDoubleClick={() => setLightbox(true)}
             >
               {/* Background Image */}
-              <Image
-                src={slide.imageSrc}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={typeof slide.imageSrc === "object" ? slide.imageSrc.src : slide.imageSrc}
                 alt={slide.title}
-                fill
-                priority={i === 0}
-                className="object-cover"
+                className="absolute inset-0 w-full h-full object-cover"
               />
 
               {/* Overlay */}
