@@ -182,19 +182,20 @@ export default function Hero() {
                     {(slide.btn1Text || slide.btn1Link) && (
                       <Link
                         href={slide.btn1Link || "/our-cranes"}
-                        className="inline-flex items-center gap-2.5 bg-white text-gray-900 hover:bg-red-600 hover:text-white font-bold text-sm px-6 py-3 rounded-full transition-all duration-200 shadow-lg shadow-black/25"
+                        className="inline-flex items-center justify-between w-44 border border-gray-300 rounded-md font-semibold text-gray-900 bg-white hover:bg-red-600 hover:text-white hover:border-red-600 transition-all duration-200 group/btn overflow-hidden shadow-lg shadow-black/20"
                       >
-                        {slide.btn1Text || "Explore Fleet"}
-                        <span className="w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-[11px] font-bold transition-colors duration-200">›</span>
+                        <span className="px-4 py-2.5 flex-1 text-xs">{slide.btn1Text || "Explore Fleet"}</span>
+                        <span className="px-3 py-2.5 bg-red-600 text-white text-base leading-none group-hover/btn:bg-white group-hover/btn:text-gray-900 transition-all duration-200 flex items-center justify-center self-stretch">»</span>
                       </Link>
                     )}
 
                     {(slide.btn2Text || slide.btn2Link) && (
                       <Link
                         href={slide.btn2Link || "/contact"}
-                        className="inline-flex items-center gap-2.5 bg-transparent border border-white/60 text-white hover:bg-white hover:text-gray-900 font-bold text-sm px-6 py-3 rounded-full transition-all duration-200 backdrop-blur-sm"
+                        className="inline-flex items-center justify-between w-44 border border-gray-300 rounded-md font-semibold text-gray-900 bg-white hover:bg-red-600 hover:text-white hover:border-red-600 transition-all duration-200 group/btn2 overflow-hidden shadow-lg shadow-black/20"
                       >
-                        {(slide.btn2Text || "Get a Quote").replace(/^get\s+a\s+contact$/i, "Get a Quote")}
+                        <span className="px-4 py-2.5 flex-1 text-xs">{(slide.btn2Text || "Get a Quote").replace(/^get\s+a\s+contact$/i, "Get a Quote")}</span>
+                        <span className="px-3 py-2.5 bg-red-600 text-white text-base leading-none group-hover/btn2:bg-white group-hover/btn2:text-gray-900 transition-all duration-200 flex items-center justify-center self-stretch">»</span>
                       </Link>
                     )}
                   </div>
