@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Settings, HelpCircle, LogOut, Globe,
   Newspaper, Wrench, UserCheck, Building2, Star, FolderOpen,
   Phone, Briefcase, Tag, Users, UserCircle, Lock,
-  ChevronRight,
+  ChevronRight, BookOpen,
 } from 'lucide-react';
 
 const PAGE_NAV_MAP = {
@@ -24,6 +24,7 @@ const PAGE_NAV_MAP = {
   clients:    { label: 'Our Clients', href: '/admin/clients',     icon: UserCheck,      color: '#10b981' },
   faqs:       { label: 'FAQs',        href: '/admin/faqs',        icon: HelpCircle,     color: '#8b5cf6' },
   contacts:   { label: 'Contacts',    href: '/admin/contacts',    icon: Phone,          color: '#0d9488' },
+  catalogue:  { label: 'Catalogue & QR', href: '/admin/catalogue', icon: BookOpen,      color: '#0ea5e9' },
   settings:   { label: 'Settings',    href: '/admin/settings',    icon: Settings,       color: '#64748b' },
 };
 

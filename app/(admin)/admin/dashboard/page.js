@@ -9,7 +9,7 @@ import {
   Briefcase, Tag, UserCheck, HelpCircle, Phone, Settings,
   LayoutDashboard, Cloud, Droplets, Wind, Thermometer,
   Eye as EyeIcon, Clock, CalendarDays, ChevronLeft,
-  ChevronRight, ArrowRight, TrendingUp, Users,
+  ChevronRight, ArrowRight, TrendingUp, Users, BookOpen,
 } from 'lucide-react';
 
 // ── Page meta map (key → label, icon, color, api endpoint) ──────────────────
@@ -25,6 +25,7 @@ const PAGE_META = {
   clients:    { label: 'Our Clients', icon: UserCheck,  color: '#10b981', api: '/clients/all' },
   faqs:       { label: 'FAQs',        icon: HelpCircle, color: '#8b5cf6', api: '/faqs/all' },
   contacts:   { label: 'Contacts',    icon: Phone,      color: '#0d9488', api: '/contact' },
+  catalogue:  { label: 'Catalogue',   icon: BookOpen,   color: '#0ea5e9', api: '/catalogues/all' },
   settings:   { label: 'Settings',    icon: Settings,   color: '#64748b', api: null },
 };
 
@@ -347,7 +348,7 @@ export default function Dashboard() {
             Content Overview
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {visibleCards.map(c => <StatCard key={c.key} {...c} />)}
+            {visibleCards.map(({ key, ...cardProps }) => <StatCard key={key} {...cardProps} />)}
           </div>
         </div>
       )}
