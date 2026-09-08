@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // ── Standalone output (Hostinger Node.js deployment) ─────────────────────
+  // Bundles only required files into .next/standalone — no need to deploy
+  // the full node_modules. Start with: node .next/standalone/server.js
+  output: 'standalone',
+
   // ── Images ────────────────────────────────────────────────────────────────
   // Allow images from any HTTP/HTTPS source (external URLs stored in DB)
   images: {

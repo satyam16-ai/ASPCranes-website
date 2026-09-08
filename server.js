@@ -1,25 +1,19 @@
-// ─── Hostinger Production Server ──────────────────────────────────────────────
-// This file is the startup entry point for Hostinger Node.js hosting.
-// It starts the Next.js production server on the PORT provided by Hostinger.
+// ─── Hostinger Production Server (Next.js Standalone) ────────────────────────
+// After `npm run build`, Next.js generates .next/standalone/server.js
+// This file simply boots that standalone server with the correct PORT.
+//
+// Deploy steps on Hostinger:
+//   1. npm run build
+//   2. Copy public/        → .next/standalone/public/
+//   3. Copy .next/static/  → .next/standalone/.next/static/
+//   4. Set startup file to: .next/standalone/server.js
+//      OR keep startup file as server.js (this file) — both work.
 
-const { createServer } = require('http');
-const { parse } = require('url');
-const next = require('next');
+const path = require('path');
 
-const dev = process.env.NODE_ENV !== 'production';
-const port = parseInt(process.env.PORT || '3100', 10);
+// Point NODE_PATH so the standalone bundle finds its dependencies
+process.env.PORT = process.env.PORT || '3100';
+process.env.HOSTNAME = process.env.HOSTNAME || '0.0.0.0';
 
-const app = next({ dev });
-const handle = app.getRequestHandler();
-
-app.prepare().then(() => {
-  createServer((req, res) => {
-    const parsedUrl = parse(req.url, true);
-    handle(req, res, parsedUrl);
-  }).listen(port, (err) => {
-    if (err) throw err;
-    console.log(`✅ ASP Cranes running on port ${port}`);
-    console.log(`🌐 Mode: ${dev ? 'development' : 'production'}`);
-    console.log(`🔗 URL: ${process.env.NEXT_PUBLIC_APP_URL || `http://localhost:${port}`}`);
-  });
-});
+// Boot the standalone server Next.js generated
+require(path.join(__dirname, '.next', 'standalone', 'server.js'));
