@@ -32,7 +32,7 @@ export async function PUT(req) {
       homepage = await Homepage.findByIdAndUpdate(
         homepage._id,
         { $set: updateData },
-        { new: true, runValidators: false }
+        { returnDocument: 'after', runValidators: false }
       );
     }
 

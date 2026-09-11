@@ -33,7 +33,7 @@ export async function PUT(req, { params }) {
     const contact = await Contact.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
     if (!contact) return fail('Contact not found', 404);
 

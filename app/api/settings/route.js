@@ -32,7 +32,7 @@ export async function PUT(req) {
       settings = await Settings.findByIdAndUpdate(
         settings._id,
         { $set: updateData },
-        { new: true, runValidators: false }
+        { returnDocument: 'after', runValidators: false }
       );
     }
 

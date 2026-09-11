@@ -16,7 +16,7 @@ export async function GET(req) {
     const catalogue = await Catalogue.findOneAndUpdate(
       { isActive: true },
       { $inc: { viewCount: 1 }, $set: { lastViewedAt: new Date() } },
-      { new: true, sort: { publishedAt: -1 } }
+      { returnDocument: 'after', sort: { publishedAt: -1 } }
     ).populate('uploadedBy', 'name');
 
     if (!catalogue) return fail('No active catalogue found', 404);

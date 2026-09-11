@@ -17,7 +17,7 @@ export async function PUT(req, { params }) {
     const client = await Client.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
     if (!client) return fail('Client not found', 404);
 

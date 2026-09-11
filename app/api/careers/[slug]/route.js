@@ -31,7 +31,7 @@ export async function PUT(req, { params }) {
     const career = await Career.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
 
     if (!career) return fail('Job opening not found', 404);

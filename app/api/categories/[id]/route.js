@@ -17,9 +17,8 @@ export async function PUT(req, { params }) {
     const category = await Category.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
-
     if (!category) return fail('Category not found', 404);
 
     broadcastNotification({

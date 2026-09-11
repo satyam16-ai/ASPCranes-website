@@ -31,10 +31,13 @@ export async function PUT(req, { params }) {
     const service = await Service.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
-    ).populate('categories');
+      { returnDocument: 'after', runValidators: false }
+    );
 
     if (!service) return fail('Service not found', 404);
+
+    // Populate separately — avoids chaining issue with Mongoose 8.x
+    await service.populate('categories');
 
     broadcastNotification({
       type: 'service_updated',

@@ -41,10 +41,13 @@ export async function PUT(req, { params }) {
     const blog = await Blog.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
-    ).populate('categories');
+      { returnDocument: 'after', runValidators: false }
+    );
 
     if (!blog) return fail('Blog not found', 404);
+
+    // Populate separately — avoids chaining issue with Mongoose 8.x
+    await blog.populate('categories');
 
     broadcastNotification({
       type: 'blog_updated',

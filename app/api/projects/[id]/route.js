@@ -17,10 +17,13 @@ export async function PUT(req, { params }) {
     const project = await Project.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
-    ).populate('categories');
+      { returnDocument: 'after', runValidators: false }
+    );
 
     if (!project) return fail('Project not found', 404);
+
+    // Populate separately — avoids chaining issue with Mongoose 8.x
+    await project.populate('categories');
 
     broadcastNotification({
       type: 'project_updated',

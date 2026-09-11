@@ -31,10 +31,13 @@ export async function PUT(req, { params }) {
     const crane = await Crane.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
-    ).populate('categories');
+      { returnDocument: 'after', runValidators: false }
+    );
 
     if (!crane) return fail('Crane not found', 404);
+
+    // Populate separately — avoids chaining issue with Mongoose 8.x
+    await crane.populate('categories');
 
     broadcastNotification({
       type: 'crane_updated',

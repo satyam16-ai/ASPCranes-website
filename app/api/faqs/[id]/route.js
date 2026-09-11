@@ -17,7 +17,7 @@ export async function PUT(req, { params }) {
     const faq = await FAQ.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
     if (!faq) return fail('FAQ not found', 404);
 
