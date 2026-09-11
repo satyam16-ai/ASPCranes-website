@@ -112,7 +112,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden flex-shrink-0"
               style={{ border: '1px solid rgba(220,38,38,0.3)', boxShadow: '0 0 12px rgba(220,38,38,0.2)' }}>
-              <Image src="/companylogo.jpeg" alt="ASP Cranes" fill className="object-cover" priority />
+              <Image src="/ASP.png" alt="ASP Cranes" fill className="object-cover" priority />
             </div>
             <div>
               <p className="text-sm font-black text-white tracking-tight">ASP <span style={{ color: '#ef4444' }}>Cranes</span></p>

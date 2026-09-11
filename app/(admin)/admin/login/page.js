@@ -108,7 +108,7 @@ function LoginForm() {
         <div className="max-w-md text-center">
           <div className="relative inline-flex items-center justify-center w-28 h-28 mb-8 rounded-3xl shadow-2xl"
             style={{ background: 'white', boxShadow: '0 20px 60px rgba(220,38,38,0.25)' }}>
-            <Image src="/companylogo.jpeg" alt="ASP Cranes" width={100} height={100}
+            <Image src="/ASP.png" alt="ASP Cranes" width={100} height={100}
               className="object-contain rounded-2xl" priority />
           </div>
           <h1 className="text-5xl font-black mb-3" style={{ color: '#1e293b' }}>
@@ -141,7 +141,7 @@ function LoginForm() {
           <div className="flex lg:hidden flex-col items-center mb-8">
             <div className="w-20 h-20 rounded-2xl mb-4 shadow-xl"
               style={{ background: 'white', boxShadow: '0 12px 40px rgba(220,38,38,0.2)' }}>
-              <Image src="/companylogo.jpeg" alt="ASP Cranes" width={80} height={80}
+              <Image src="/ASP.png" alt="ASP Cranes" width={80} height={80}
                 className="object-contain rounded-2xl" priority />
             </div>
             <h1 className="text-2xl font-black" style={{ color: '#1e293b' }}>
