@@ -12,7 +12,14 @@ export async function PUT(req, { params }) {
     const body = await parseBody(req);
     await connectDB();
 
-    const project = await Project.findByIdAndUpdate(id, body, { new: true }).populate('categories');
+    const { __v, _id, createdAt, updatedAt, ...updateData } = body;
+
+    const project = await Project.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true, runValidators: false }
+    ).populate('categories');
+
     if (!project) return fail('Project not found', 404);
 
     broadcastNotification({
@@ -26,6 +33,7 @@ export async function PUT(req, { params }) {
     return ok({ message: 'Project updated', data: project });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/projects] Error:', e.message);
     return err500(e);
   }
 }
@@ -38,6 +46,7 @@ export async function DELETE(req, { params }) {
     await connectDB();
 
     const project = await Project.findByIdAndDelete(id);
+    if (!project) return fail('Project not found', 404);
 
     broadcastNotification({
       type: 'project_deleted',
@@ -50,6 +59,7 @@ export async function DELETE(req, { params }) {
     return ok({ message: 'Project deleted' });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[DELETE /api/projects] Error:', e.message);
     return err500(e);
   }
 }

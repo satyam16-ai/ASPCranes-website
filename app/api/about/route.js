@@ -23,11 +23,17 @@ export async function PUT(req) {
     const body = await parseBody(req);
     await connectDB();
 
+    const { __v, _id, createdAt, updatedAt, ...updateData } = body;
+
     let about = await About.findOne();
     if (!about) {
-      about = await About.create(body);
+      about = await About.create(updateData);
     } else {
-      about = await About.findByIdAndUpdate(about._id, body, { new: true });
+      about = await About.findByIdAndUpdate(
+        about._id,
+        { $set: updateData },
+        { new: true, runValidators: false }
+      );
     }
 
     broadcastNotification({
@@ -40,6 +46,7 @@ export async function PUT(req) {
     return ok({ message: 'About page updated', data: about });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/about] Error:', e.message);
     return err500(e);
   }
 }

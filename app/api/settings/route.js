@@ -11,7 +11,9 @@ export async function GET() {
     let settings = await Settings.findOne();
     if (!settings) settings = await Settings.create({});
     return ok({ data: settings });
-  } catch (e) { return err500(e); }
+  } catch (e) {
+    return err500(e);
+  }
 }
 
 // PUT /api/settings — Admin
@@ -21,11 +23,17 @@ export async function PUT(req) {
     const body = await parseBody(req);
     await connectDB();
 
+    const { __v, _id, createdAt, updatedAt, ...updateData } = body;
+
     let settings = await Settings.findOne();
     if (!settings) {
-      settings = await Settings.create(body);
+      settings = await Settings.create(updateData);
     } else {
-      settings = await Settings.findByIdAndUpdate(settings._id, body, { new: true });
+      settings = await Settings.findByIdAndUpdate(
+        settings._id,
+        { $set: updateData },
+        { new: true, runValidators: false }
+      );
     }
 
     broadcastNotification({
@@ -37,6 +45,7 @@ export async function PUT(req) {
     return ok({ message: 'Settings updated', data: settings });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/settings] Error:', e.message);
     return err500(e);
   }
 }

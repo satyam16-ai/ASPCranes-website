@@ -23,11 +23,17 @@ export async function PUT(req) {
     const body = await parseBody(req);
     await connectDB();
 
+    const { __v, _id, createdAt, updatedAt, ...updateData } = body;
+
     let homepage = await Homepage.findOne();
     if (!homepage) {
-      homepage = await Homepage.create(body);
+      homepage = await Homepage.create(updateData);
     } else {
-      homepage = await Homepage.findByIdAndUpdate(homepage._id, body, { new: true, runValidators: true });
+      homepage = await Homepage.findByIdAndUpdate(
+        homepage._id,
+        { $set: updateData },
+        { new: true, runValidators: false }
+      );
     }
 
     broadcastNotification({
@@ -41,6 +47,7 @@ export async function PUT(req) {
     return ok({ message: 'Homepage updated successfully', data: homepage });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/homepage] Error:', e.message);
     return err500(e);
   }
 }

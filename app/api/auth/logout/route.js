@@ -9,7 +9,7 @@ export async function POST(req) {
     await User.findByIdAndUpdate(user._id, { refreshToken: null });
     return ok({ message: 'Logged out successfully.' });
   } catch (e) {
-    if (e && e.status) return e; // NextResponse from requireAuth
+    if (e instanceof NextResponse) return e;
     return err500(e);
   }
 }

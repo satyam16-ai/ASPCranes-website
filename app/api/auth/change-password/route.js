@@ -1,6 +1,7 @@
 import { connectDB } from '@/lib/db';
 import User from '@/lib/models/User';
 import { requireAuth, parseBody, ok, fail, getIP, err500 } from '@/lib/apiHelpers';
+import { NextResponse } from 'next/server';
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/;
 
@@ -26,7 +27,7 @@ export async function PUT(req) {
     console.log(`[AUDIT] PASSWORD_CHANGED | userId=${user._id} | ip=${getIP(req)}`);
     return ok({ message: 'Password changed successfully.' });
   } catch (e) {
-    if (e && e.status) return e;
+    if (e instanceof NextResponse) return e;
     return err500(e);
   }
 }

@@ -27,7 +27,7 @@ export async function GET(req, { params }) {
   }
 }
 
-// PUT /api/blogs/:slug — Admin (id passed as slug param)
+// PUT /api/blogs/:id — Admin (MongoDB _id passed as slug param)
 export async function PUT(req, { params }) {
   try {
     const { user } = await requireAuth(req);
@@ -35,7 +35,15 @@ export async function PUT(req, { params }) {
     const body = await parseBody(req);
     await connectDB();
 
-    const blog = await Blog.findByIdAndUpdate(id, body, { new: true, runValidators: true }).populate('categories');
+    // Strip slug from body — prevents unique constraint 500 on update
+    const { slug: _s, __v, _id, createdAt, updatedAt, ...updateData } = body;
+
+    const blog = await Blog.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true, runValidators: false }
+    ).populate('categories');
+
     if (!blog) return fail('Blog not found', 404);
 
     broadcastNotification({
@@ -49,11 +57,12 @@ export async function PUT(req, { params }) {
     return ok({ message: 'Blog updated successfully', data: blog });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/blogs] Error:', e.message);
     return err500(e);
   }
 }
 
-// DELETE /api/blogs/:slug — Admin (id)
+// DELETE /api/blogs/:id — Admin
 export async function DELETE(req, { params }) {
   try {
     const { user } = await requireAuth(req);
@@ -74,6 +83,7 @@ export async function DELETE(req, { params }) {
     return ok({ message: 'Blog deleted successfully' });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[DELETE /api/blogs] Error:', e.message);
     return err500(e);
   }
 }

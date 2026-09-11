@@ -17,7 +17,7 @@ export async function GET(req, { params }) {
   }
 }
 
-// PUT /api/services/:slug — Admin (id passed as slug param)
+// PUT /api/services/:id — Admin (MongoDB _id passed as slug param)
 export async function PUT(req, { params }) {
   try {
     const { user } = await requireAuth(req);
@@ -25,7 +25,15 @@ export async function PUT(req, { params }) {
     const body = await parseBody(req);
     await connectDB();
 
-    const service = await Service.findByIdAndUpdate(id, body, { new: true }).populate('categories');
+    // Strip slug from body — prevents unique constraint 500 on update
+    const { slug: _s, __v, _id, createdAt, updatedAt, ...updateData } = body;
+
+    const service = await Service.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true, runValidators: false }
+    ).populate('categories');
+
     if (!service) return fail('Service not found', 404);
 
     broadcastNotification({
@@ -39,11 +47,12 @@ export async function PUT(req, { params }) {
     return ok({ message: 'Service updated', data: service });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/services] Error:', e.message);
     return err500(e);
   }
 }
 
-// DELETE /api/services/:slug — Admin (id)
+// DELETE /api/services/:id — Admin
 export async function DELETE(req, { params }) {
   try {
     const { user } = await requireAuth(req);
@@ -51,6 +60,7 @@ export async function DELETE(req, { params }) {
     await connectDB();
 
     const service = await Service.findByIdAndDelete(id);
+    if (!service) return fail('Service not found', 404);
 
     broadcastNotification({
       type: 'service_deleted',
@@ -63,6 +73,7 @@ export async function DELETE(req, { params }) {
     return ok({ message: 'Service deleted' });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[DELETE /api/services] Error:', e.message);
     return err500(e);
   }
 }

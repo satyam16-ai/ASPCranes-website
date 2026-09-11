@@ -463,13 +463,36 @@ function UploadSection({ onUploaded }) {
 // ─── Active Catalogue Card ─────────────────────────────────────────────────────
 function ActiveCatalogueCard({ catalogue, onActivate, onArchive, onDelete, onUpdate }) {
   const [editMode, setEditMode]   = useState(false);
-  const [form, setForm]           = useState({});
+  const [form, setForm]           = useState({ title: '', version: '', description: '' });
   const [saving, setSaving]       = useState(false);
 
+  // Reset edit form whenever the catalogue prop changes
+  useEffect(() => {
+    if (catalogue) {
+      setForm({
+        title:       catalogue.title       || '',
+        version:     catalogue.version     || '',
+        description: catalogue.description || '',
+      });
+    }
+  }, [catalogue]);
+
   const startEdit = () => {
-    setForm({ title: catalogue.title, version: catalogue.version, description: catalogue.description });
+    setForm({
+      title:       catalogue?.title       || '',
+      version:     catalogue?.version     || '',
+      description: catalogue?.description || '',
+    });
     setEditMode(true);
   };
+
+  if (!catalogue) return (
+    <div className="admin-card flex flex-col items-center justify-center py-12 text-center gap-3">
+      <FileText className="w-10 h-10" style={{ color: '#334155' }} />
+      <p className="text-sm font-medium" style={{ color: '#475569' }}>No active catalogue</p>
+      <p className="text-xs" style={{ color: '#334155' }}>Upload a PDF above and activate it</p>
+    </div>
+  );
 
   const saveEdit = async () => {
     setSaving(true);

@@ -4,7 +4,7 @@ import { requireAuth, parseBody, ok, fail, err500 } from '@/lib/apiHelpers';
 import { broadcastNotification } from '@/lib/notify';
 import { NextResponse } from 'next/server';
 
-// GET /api/cranes/:slug — Public (by slug)
+// GET /api/cranes/:slug — Public
 export async function GET(req, { params }) {
   try {
     const { slug } = await params;
@@ -17,7 +17,7 @@ export async function GET(req, { params }) {
   }
 }
 
-// PUT /api/cranes/:slug — Admin (by MongoDB _id passed as slug param)
+// PUT /api/cranes/:id — Admin (MongoDB _id passed as slug param)
 export async function PUT(req, { params }) {
   try {
     const { user } = await requireAuth(req);
@@ -25,7 +25,15 @@ export async function PUT(req, { params }) {
     const body = await parseBody(req);
     await connectDB();
 
-    const crane = await Crane.findByIdAndUpdate(id, body, { new: true, runValidators: true }).populate('categories');
+    // Strip slug from body — prevents unique constraint 500 on update
+    const { slug: _s, __v, _id, createdAt, updatedAt, ...updateData } = body;
+
+    const crane = await Crane.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true, runValidators: false }
+    ).populate('categories');
+
     if (!crane) return fail('Crane not found', 404);
 
     broadcastNotification({
@@ -39,11 +47,12 @@ export async function PUT(req, { params }) {
     return ok({ message: 'Crane updated successfully', data: crane });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[PUT /api/cranes] Error:', e.message);
     return err500(e);
   }
 }
 
-// DELETE /api/cranes/:slug — Admin (by MongoDB _id)
+// DELETE /api/cranes/:id — Admin
 export async function DELETE(req, { params }) {
   try {
     const { user } = await requireAuth(req);
@@ -64,6 +73,7 @@ export async function DELETE(req, { params }) {
     return ok({ message: 'Crane deleted successfully' });
   } catch (e) {
     if (e instanceof NextResponse) return e;
+    console.error('[DELETE /api/cranes] Error:', e.message);
     return err500(e);
   }
 }
