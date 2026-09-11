@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/public/logo.png";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -15,29 +14,32 @@ export default function Navbar() {
           {/* LOGO */}
           <Link href="/" className="flex items-center">
             <Image
-              src={logo}
-              alt="Logo"
+              src="/ASP.png"
+              alt="ASP Cranes"
+              width={160}
+              height={56}
               priority
-              className="h-14 w-auto"
+              className="h-14 w-auto object-contain"
             />
           </Link>
 
           {/* DESKTOP NAV */}
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-black">
-            <NavItem label="Home" href="/" />
-            <NavItem label="About Us" href="/about" />
-            {/* <NavItem label="Our Cranes" href="/our-cranes" /> */}
-            <NavItem label="Services" href="/services" />
-            <NavItem label="Projects" href="/projects" />
-            <NavItem label="Blog" href="/blog" />
-            <NavItem label="Careers" href="/careers" />
+            <NavItem label="Home"       href="/" />
+            <NavItem label="About Us"   href="/about" />
+            <NavItem label="Our Cranes" href="/our-cranes" />
+            <NavItem label="Services"   href="/services" />
+            <NavItem label="Projects"   href="/projects" />
+            <NavItem label="Blog"       href="/blog" />
+            <NavItem label="Careers"    href="/careers" />
           </nav>
 
           {/* DESKTOP CTA */}
           <div className="hidden lg:block">
             <Link href="/contact">
               <button className="bg-red-600 hover:bg-white hover:text-black rounded-sm border border-red-600 text-white text-sm font-semibold px-3 py-2 transition">
-Contact Us              </button>
+                Contact Us
+              </button>
             </Link>
           </div>
 
@@ -59,17 +61,18 @@ Contact Us              </button>
         }`}
       >
         <nav className="flex flex-col px-6 py-4 gap-4 text-sm font-medium text-black">
-          <NavItem label="Home" href="/" onClick={() => setOpen(false)} />
-          <NavItem label="About Us" href="/about" onClick={() => setOpen(false)} />
-          {/* <NavItem label="Our Cranes" href="/our-cranes" onClick={() => setOpen(false)} /> */}
-          <NavItem label="Services" href="/services" onClick={() => setOpen(false)} />
-          <NavItem label="Projects" href="/projects" onClick={() => setOpen(false)} />
-          <NavItem label="Blog" href="/blog" onClick={() => setOpen(false)} />
-          <NavItem label="Careers" href="/careers" onClick={() => setOpen(false)} />
+          <NavItem label="Home"       href="/"          onClick={() => setOpen(false)} />
+          <NavItem label="About Us"   href="/about"     onClick={() => setOpen(false)} />
+          <NavItem label="Our Cranes" href="/our-cranes" onClick={() => setOpen(false)} />
+          <NavItem label="Services"   href="/services"  onClick={() => setOpen(false)} />
+          <NavItem label="Projects"   href="/projects"  onClick={() => setOpen(false)} />
+          <NavItem label="Blog"       href="/blog"      onClick={() => setOpen(false)} />
+          <NavItem label="Careers"    href="/careers"   onClick={() => setOpen(false)} />
 
           <Link href="/contact" onClick={() => setOpen(false)}>
             <button className="mt-4 bg-red-600 hover:bg-white hover:text-black rounded-sm border border-red-600 text-white text-sm font-semibold px-6 py-3 transition">
-Contact Us            </button>
+              Contact Us
+            </button>
           </Link>
         </nav>
       </div>
