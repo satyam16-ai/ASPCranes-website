@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import logo from "@/public/footerlogo.jpeg";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -74,7 +73,16 @@ export default function Footer() {
           custom={0}
           className="space-y-5"
         >
-          <Image src={logo} alt="ASP Cranes" className="h-34 w-auto" />
+          <div className="inline-block bg-white rounded-xl p-2">
+            <Image
+              src="/ASP.png"
+              alt="ASP Cranes"
+              width={160}
+              height={56}
+              className="h-14 w-auto object-contain"
+              priority
+            />
+          </div>
           <p className="text-sm text-gray-400 leading-relaxed">
             ASP Cranes is a leading crane rental and heavy lifting solutions
             provider, serving industries across India and the Middle East with

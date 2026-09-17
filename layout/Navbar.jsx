@@ -13,14 +13,16 @@ export default function Navbar() {
 
           {/* LOGO */}
           <Link href="/" className="flex items-center">
-            <Image
-              src="/ASP.png"
-              alt="ASP Cranes"
-              width={160}
-              height={56}
-              priority
-              className="h-14 w-auto object-contain"
-            />
+            <div className="bg-white rounded-lg px-2 py-1">
+              <Image
+                src="/ASP.png"
+                alt="ASP Cranes"
+                width={160}
+                height={56}
+                priority
+                className="h-12 w-auto object-contain"
+              />
+            </div>
           </Link>
 
           {/* DESKTOP NAV */}
