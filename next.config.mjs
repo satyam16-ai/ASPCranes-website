@@ -22,7 +22,7 @@ const nextConfig = {
   },
 
   // ── React compiler ───────────────────────────────────────────────────────
-  reactCompiler: true,
+  // reactCompiler: true,  // disabled — causes build crash on hosting servers
 
   // ── Headers: allow cross-origin access to uploaded static files ───────────
   async headers() {
