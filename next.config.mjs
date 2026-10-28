@@ -1,12 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // ── Standalone output (Hostinger Node.js deployment) ─────────────────────
-  // Bundles only required files into .next/standalone — no need to deploy
-  // the full node_modules. Start with: node .next/standalone/server.js
   output: 'standalone',
 
+  // ── Disable Turbopack — use Webpack instead (Turbopack crashes on hosting) ─
+  // turbopack: false,  // not valid config — use --no-turbopack flag in build script
+
   // ── Images ────────────────────────────────────────────────────────────────
-  // Allow images from any HTTP/HTTPS source (external URLs stored in DB)
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
