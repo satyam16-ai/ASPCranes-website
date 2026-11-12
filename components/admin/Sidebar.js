@@ -152,6 +152,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
           )}
 
           {/* Superadmin section */}
+          {/* Superadmin section hidden
           {isSuperAdmin && (
             <>
               <div className="py-2 px-3 mt-1">
@@ -160,6 +161,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
               <NavItem href="/admin/admins" icon={Users} label="Admin Management" color="#ef4444" badge="SA" />
             </>
           )}
+          */}
         </nav>
 
         {/* User section */}

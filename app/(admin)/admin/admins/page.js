@@ -39,11 +39,10 @@ export default function AdminsPage() {
   const [saving, setSaving] = useState(false);
   const [actionLoading, setActionLoading] = useState({});
 
-  // Redirect if not superadmin
+  // Page hidden — redirect everyone to dashboard
   useEffect(() => {
-    if (user && user.role !== 'superadmin') {
+    if (user) {
       router.push('/admin/dashboard');
-      toast.error('Superadmin access only');
     }
   }, [user, router]);
 
