@@ -419,11 +419,13 @@ export default function ContactsPage() {
                   )}
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
+                  {/* Reply button hidden
                   <button
                     onClick={() => setCompose({ mode: 'reply', contact: selected })}
                     className="btn-primary text-xs flex items-center gap-1.5 px-3 py-2">
                     <Send className="w-3.5 h-3.5" /> Reply
                   </button>
+                  */}
                   <button onClick={() => handleDelete(selected._id)} className="btn-danger p-2">
                     <Trash2 className="w-4 h-4" />
                   </button>
