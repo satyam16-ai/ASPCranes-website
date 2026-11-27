@@ -134,6 +134,31 @@ NEXT_PUBLIC_API_URL=
 NEXT_PUBLIC_APP_URL=
 ```
 
+## MongoDB Setup
+
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) (or install MongoDB locally).
+2. In Atlas, go to **Database Access** and create a database user with a password.
+3. Go to **Network Access** and add your server IP (or `0.0.0.0/0` for testing only).
+4. Click **Connect → Drivers** and copy the connection string. Add a database name before the `?`:
+
+   ```env
+   MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/aspcranes?retryWrites=true&w=majority
+   ```
+
+   For a local database: `MONGODB_URI=mongodb://127.0.0.1:27017/aspcranes`
+
+5. Start the app. Collections (`users`, `cranes`, `services`, `blogs`, `contacts`, etc.) are created automatically when data is first saved.
+
+### Create the first superadmin
+
+There is no sign-up page, so create the first superadmin once from the project folder (Node 20.6+):
+
+```bash
+node --env-file=.env -e "const m=require('mongoose'),b=require('bcryptjs');m.connect(process.env.MONGODB_URI).then(async()=>{await m.connection.collection('users').insertOne({name:'Super Admin',email:'admin@example.com',password:await b.hash('ChangeMe@123',12),role:'superadmin',isActive:true,allowedPages:[],loginAttempts:0,lockUntil:null,createdAt:new Date(),updatedAt:new Date()});console.log('Superadmin created');process.exit(0)})"
+```
+
+Log in at `/admin/login`, change the password from **Profile**, then add other admins from **Admins**.
+
 ## Deployment (Hostinger)
 
 ```bash
