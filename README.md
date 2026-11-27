@@ -158,6 +158,6 @@ The build uses Webpack (`next build --webpack`) because Turbopack crashes on the
 
 <div align="center">
 
-**ASP Cranes, Aadishakti Projects** · Raipur, Chhattisgarh · Developed by **DIGICRAFT INFO**
+**ASP Cranes, Aadishakti Projects** · Raipur, Chhattisgarh · Developed by **DIGICRAFT SOCIAL Technology**
 
 </div>
